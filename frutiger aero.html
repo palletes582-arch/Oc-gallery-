@@ -1,0 +1,866 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>✨ OC Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#0096c7;--secondary:#48cae4;--text:#023e8a;--sub:#0077b6;
+  --glow-r:0;--glow-g:150;--glow-b:199;
+  --bubble:rgba(144,224,239,0.5);--shine:rgba(255,255,255,0.7);
+}
+body{font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden;transition:background 0.5s}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:rgba(255,255,255,.2);border-radius:10px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.6);border-radius:10px}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:.6}50%{opacity:.8}100%{transform:translateY(-110vh) scale(1.2);opacity:0}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes slideUp{from{transform:translateY(28px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Background */
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bubble{position:absolute;bottom:-120px;border-radius:50%;border:1px solid rgba(255,255,255,.6);animation:floatUp linear infinite}
+/* Layout */
+#wrap{position:relative;z-index:1;display:flex;min-height:100vh}
+/* Sidebar */
+#sidebar{width:240px;flex-shrink:0;padding:24px 16px;display:flex;flex-direction:column;gap:12px;
+  border-right:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.18);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-height:100vh;position:sticky;top:0}
+/* Main */
+#main{flex:1;padding:24px 28px;overflow-y:auto;min-height:100vh}
+/* Glass */
+.glass{background:rgba(255,255,255,.38);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.65);border-radius:20px;
+  box-shadow:0 8px 32px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.8)}
+/* Glossy button */
+.gbtn{position:relative;font-family:'Nunito',sans-serif;font-weight:800;color:#fff;
+  border:none;border-radius:50px;cursor:pointer;transition:all .2s;overflow:hidden;
+  padding:10px 22px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.gbtn::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;
+  background:rgba(255,255,255,.28);border-radius:50px 50px 0 0;pointer-events:none}
+.gbtn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.gbtn:active{transform:translateY(0)}
+.gbtn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.gbtn.sm{padding:6px 14px;font-size:12px}
+.gbtn.outline{background:rgba(255,255,255,.35)!important;backdrop-filter:blur(8px);
+  border:2px solid var(--primary)!important;color:var(--primary)!important;box-shadow:none!important}
+.gbtn.outline::before{display:none}
+/* Grid */
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:16px}
+/* Cards */
+.oc-card{position:relative;border-radius:20px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;
+  transition:all .35s cubic-bezier(.34,1.56,.64,1);animation:slideUp .4s cubic-bezier(.34,1.56,.64,1) forwards}
+.oc-card:hover{transform:translateY(-8px) scale(1.03)}
+.oc-card img.cimg{width:100%;height:100%;object-fit:cover;display:block}
+.oc-card .cph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:52px}
+.oc-card .cgloss{position:absolute;top:0;left:0;right:0;height:45%;
+  background:linear-gradient(to bottom,rgba(255,255,255,.18),transparent);pointer-events:none}
+.oc-card .cshad{position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,.72) 0%,transparent 55%);pointer-events:none}
+.oc-card .ccount{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.45);
+  backdrop-filter:blur(6px);border-radius:12px;padding:3px 8px;color:#fff;font-size:11px;font-weight:700}
+.oc-card .cname-area{position:absolute;bottom:0;left:0;right:0;padding:12px 14px}
+.oc-card .cname-tag{display:inline-flex;align-items:center;border-radius:20px;
+  padding:4px 12px;backdrop-filter:blur(8px)}
+.oc-card .cname-tag span{color:#fff;font-weight:900;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.oc-card .cactions{position:absolute;top:10px;left:10px;display:none;gap:6px}
+.oc-card:hover .cactions{display:flex}
+.abtn{width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);transition:transform .15s}
+.abtn:hover{transform:scale(1.1)}
+/* Topbar */
+#topbar{display:flex;align-items:center;gap:12px;margin-bottom:24px;
+  position:sticky;top:0;z-index:5;padding:8px 0;
+  background:transparent}
+.search-wrap{position:relative;flex-grow:1}
+.search-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.45;pointer-events:none}
+.search-inp{width:100%;padding:10px 14px 10px 40px;border-radius:50px;
+  background:rgba(255,255,255,.45);backdrop-filter:blur(8px);
+  border:1.5px solid rgba(255,255,255,.7);font-family:'Nunito';font-size:14px;
+  color:var(--text);outline:none;font-weight:600;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.search-inp:focus{border-color:var(--primary)}
+/* Sidebar elements */
+.logo-title{font-family:'Quicksand',sans-serif;font-weight:700;font-size:22px;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2}
+.snav-btn{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;
+  border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.3);
+  backdrop-filter:blur(8px);cursor:pointer;font-family:'Nunito';font-weight:700;
+  font-size:14px;color:var(--text);transition:all .2s;text-align:left;width:100%}
+.snav-btn:hover{background:rgba(255,255,255,.55)}
+/* Mobile */
+#mob-head{display:none;flex-direction:column;gap:10px;padding:14px 16px 12px;
+  background:rgba(255,255,255,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(255,255,255,.5);position:sticky;top:0;z-index:10}
+#mob-content{display:none;padding:14px;padding-bottom:90px}
+#mob-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#bot-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:rgba(255,255,255,.5);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,.7);box-shadow:0 -4px 20px rgba(0,0,0,.06);
+  justify-content:space-around;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+.bnbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px;
+  border-radius:14px;border:none;background:transparent;cursor:pointer;transition:all .2s}
+.bnbtn .bico{font-size:22px;line-height:1}
+.bnbtn .blbl{font-size:10px;font-weight:800;color:var(--sub)}
+.bnbtn.active .blbl{color:var(--primary)}
+/* Modal */
+.moverlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;
+  justify-content:center;padding:16px;background:rgba(0,0,0,.35);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fadeIn .2s ease}
+.mbox{width:100%;max-width:520px;max-height:90vh;overflow-y:auto;padding:28px}
+.mclose{width:34px;height:34px;border-radius:50%;border:none;
+  background:rgba(255,255,255,.5);cursor:pointer;font-size:20px;
+  display:flex;align-items:center;justify-content:center;color:var(--text);line-height:1}
+/* Form */
+.finp{width:100%;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.45);
+  backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.7);
+  font-family:'Nunito';font-size:14px;color:var(--text);outline:none;font-weight:600}
+.finp:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(var(--glow-r),var(--glow-g),var(--glow-b),.12)}
+.flbl{display:block;font-weight:800;font-size:13px;color:var(--sub);margin-bottom:6px}
+.fgrp{display:flex;flex-direction:column;gap:0}
+/* Upload */
+.upzone{border:2px dashed rgba(255,255,255,.6);border-radius:16px;padding:20px 12px;
+  text-align:center;cursor:pointer;background:rgba(255,255,255,.25);transition:all .2s;margin-bottom:12px}
+.upzone.drag{border-color:var(--primary);background:rgba(var(--glow-r),var(--glow-g),var(--glow-b),.08)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumb{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;
+  border:3px solid rgba(255,255,255,.5);transition:border-color .2s;flex-shrink:0}
+.thumb.prim{border-color:var(--primary);box-shadow:0 0 12px rgba(var(--glow-r),var(--glow-g),var(--glow-b),.4)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.trem{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;
+  border:none;background:rgba(220,50,50,.85);color:#fff;font-size:11px;cursor:pointer;
+  font-weight:900;line-height:18px;text-align:center;padding:0}
+.tcov{position:absolute;bottom:2px;left:2px;font-size:9px;background:rgba(255,255,255,.85);
+  border:none;border-radius:6px;padding:2px 4px;cursor:pointer;font-family:'Nunito';
+  font-weight:700;color:var(--text)}
+.tpbadge{position:absolute;bottom:0;left:0;right:0;text-align:center;
+  color:#fff;font-size:9px;font-weight:800;padding:2px 0}
+/* Accents */
+.accentgrid{display:flex;flex-wrap:wrap;gap:8px}
+.aswatch{width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.35);
+  cursor:pointer;transition:all .2s}
+.aswatch.sel{border-color:rgba(255,255,255,.95);transform:scale(1.25)}
+/* Detail carousel */
+.carosel{position:relative;background:#000;min-height:280px}
+.carosel img,.carosel .cph2{width:100%;height:280px;object-fit:cover;display:block}
+.carosel .cph2{display:flex;align-items:center;justify-content:center;font-size:64px}
+.cprev,.cnext{position:absolute;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;border-radius:50%;border:none;
+  background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer;line-height:32px;text-align:center}
+.cprev{left:12px}.cnext{right:12px}
+.cdots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.cdot{height:8px;border-radius:4px;border:none;background:rgba(255,255,255,.5);cursor:pointer;transition:all .2s;padding:0}
+/* Tag pill */
+.tpill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700}
+/* Empty */
+#empty,#mob-empty{display:none;flex-direction:column;align-items:center;
+  justify-content:center;min-height:320px;text-align:center;padding:32px}
+.eico{font-size:72px;animation:pulse 3s ease-in-out infinite;margin-bottom:16px}
+/* Theme btn */
+.thbtn{width:100%;padding:14px 18px;border-radius:14px;border:2px solid rgba(255,255,255,.6);
+  background:rgba(255,255,255,.35);backdrop-filter:blur(8px);cursor:pointer;
+  display:flex;align-items:center;gap:12px;transition:all .2s;text-align:left}
+.thbtn.act{border-color:var(--primary);background:rgba(var(--glow-r),var(--glow-g),var(--glow-b),.1);transform:scale(1.02)}
+/* Flex helpers */
+.row{display:flex;align-items:center;gap:8px}
+.col{display:flex;flex-direction:column;gap:8px}
+/* Stats glass */
+.statsbox{padding:12px 14px}
+.stats-num{font-family:'Quicksand',sans-serif;font-weight:700;font-size:28px;color:var(--text);line-height:1}
+/* Responsive */
+@media(max-width:767px){
+  #sidebar,#main{display:none!important}
+  #mob-head,#bot-nav{display:flex!important}
+  #mob-content{display:block!important}
+}
+/* Divider */
+.divider{height:1px;background:rgba(255,255,255,.4);margin:4px 0}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="wrap">
+  <aside id="sidebar"></aside>
+  <main id="main">
+    <div id="topbar"></div>
+    <div id="grid"></div>
+    <div id="empty"></div>
+  </main>
+  <header id="mob-head"></header>
+  <div id="mob-content">
+    <div id="mob-grid"></div>
+    <div id="mob-empty"></div>
+  </div>
+  <nav id="bot-nav"></nav>
+</div>
+<div id="modal-root"></div>
+<input type="file" id="img-input" accept="image/*" multiple hidden>
+
+<script>
+// ─── THEMES ─────────────────────────────────────────────────────────────────
+const THEMES = {
+  aqua:     {name:"Aqua Breeze",emoji:"💧",primary:"#0096c7",secondary:"#48cae4",
+    bg:"linear-gradient(145deg,#caf0f8 0%,#ade8f4 40%,#90e0ef 80%,#48cae4 100%)",
+    text:"#023e8a",sub:"#0077b6",bubble:"rgba(144,224,239,0.5)",shine:"rgba(255,255,255,0.7)",glow:"0,150,199",gr:[0,150,199]},
+  rose:     {name:"Rose Petal", emoji:"🌸",primary:"#d64d7a",secondary:"#f48fb1",
+    bg:"linear-gradient(145deg,#fce4ec 0%,#f8bbd9 40%,#f48fb1 80%,#f06292 100%)",
+    text:"#880e4f",sub:"#ad1457",bubble:"rgba(244,143,177,0.45)",shine:"rgba(255,255,255,0.7)",glow:"214,77,122",gr:[214,77,122]},
+  mint:     {name:"Mint Forest",emoji:"🌿",primary:"#2e7d4f",secondary:"#52b788",
+    bg:"linear-gradient(145deg,#e8f5e9 0%,#c8e6c9 40%,#a5d6a7 80%,#81c784 100%)",
+    text:"#1b5e20",sub:"#2e7d32",bubble:"rgba(129,199,132,0.45)",shine:"rgba(255,255,255,0.7)",glow:"46,125,79",gr:[46,125,79]},
+  lavender: {name:"Lavender",   emoji:"💜",primary:"#7b5ea7",secondary:"#b39ddb",
+    bg:"linear-gradient(145deg,#ede7f6 0%,#d1c4e9 40%,#b39ddb 80%,#9575cd 100%)",
+    text:"#4527a0",sub:"#5e35b1",bubble:"rgba(179,157,219,0.45)",shine:"rgba(255,255,255,0.7)",glow:"123,94,167",gr:[123,94,167]},
+  peach:    {name:"Peach Sky",  emoji:"🍑",primary:"#e07a5f",secondary:"#f4a261",
+    bg:"linear-gradient(145deg,#fff3e0 0%,#ffe0b2 40%,#ffcc80 80%,#ffa726 100%)",
+    text:"#bf360c",sub:"#d84315",bubble:"rgba(255,204,128,0.5)",shine:"rgba(255,255,255,0.7)",glow:"224,122,95",gr:[224,122,95]},
+};
+
+const ACCENTS = [
+  {n:"Sky",   c:"#00b4d8"},{n:"Ocean",  c:"#0077b6"},{n:"Rose",   c:"#e05c8a"},
+  {n:"Cherry",c:"#e63946"},{n:"Mint",   c:"#52b788"},{n:"Forest", c:"#2d6a4f"},
+  {n:"Violet",c:"#9b72cf"},{n:"Grape",  c:"#7209b7"},{n:"Peach",  c:"#f4a261"},
+  {n:"Gold",  c:"#f9c74f"},{n:"Coral",  c:"#ff6b6b"},{n:"Teal",   c:"#06d6a0"},
+  {n:"Indigo",c:"#748ffc"},{n:"Pink",   c:"#f72585"},{n:"Sage",   c:"#87b08a"},
+  {n:"Chrome",c:"#90a4ae"},
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let S = {
+  ocs: [],
+  theme: 'aqua',
+  search: '',
+  activeNav: 'gallery',
+};
+
+// Draft (for add/edit modal)
+let draft = null;
+let detailIdx = 0;
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+function toB64(file) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.readAsDataURL(file);
+  });
+}
+
+function save() {
+  try { localStorage.setItem('ocg', JSON.stringify({ocs:S.ocs,theme:S.theme})); } catch(e) {}
+}
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem('ocg') || '{}');
+    if (d.ocs)   S.ocs   = d.ocs;
+    if (d.theme) S.theme = d.theme;
+  } catch(e) {}
+}
+
+function t() { return THEMES[S.theme]; }
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+// ─── THEME APPLICATION ───────────────────────────────────────────────────────
+function applyTheme() {
+  const th = t();
+  document.body.style.background = th.bg;
+  const R = document.documentElement;
+  R.style.setProperty('--primary',   th.primary);
+  R.style.setProperty('--secondary', th.secondary);
+  R.style.setProperty('--text',      th.text);
+  R.style.setProperty('--sub',       th.sub);
+  R.style.setProperty('--bubble',    th.bubble);
+  R.style.setProperty('--shine',     th.shine);
+  R.style.setProperty('--glow',      th.glow);
+  R.style.setProperty('--glow-r',    th.gr[0]);
+  R.style.setProperty('--glow-g',    th.gr[1]);
+  R.style.setProperty('--glow-b',    th.gr[2]);
+}
+
+// ─── BACKGROUND BUBBLES ──────────────────────────────────────────────────────
+function buildBubbles() {
+  const bg = document.getElementById('bg');
+  const th = t();
+  const bubbles = Array.from({length:12}, () => ({
+    size: 20 + Math.random()*60,
+    left: Math.random()*100,
+    delay: Math.random()*10,
+    dur:  8  + Math.random()*12,
+  }));
+  bg.innerHTML = bubbles.map(b => `
+    <div class="bubble" style="
+      width:${b.size}px;height:${b.size}px;left:${b.left}%;
+      background:radial-gradient(circle at 35% 30%,${th.shine},${th.bubble});
+      box-shadow:inset 0 0 ${b.size*.3}px rgba(255,255,255,.5);
+      animation-duration:${b.dur}s;animation-delay:${b.delay}s;
+    "></div>
+  `).join('') + `
+    <div style="position:absolute;top:10%;right:5%;width:180px;height:180px;border-radius:50%;
+      background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),${th.bubble});
+      filter:blur(1px);border:1px solid rgba(255,255,255,.4);
+      box-shadow:0 0 40px rgba(${th.glow},.2)"></div>
+    <div style="position:absolute;bottom:15%;left:3%;width:120px;height:120px;border-radius:50%;
+      background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4),${th.bubble});
+      filter:blur(1px);border:1px solid rgba(255,255,255,.4)"></div>
+  `;
+}
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────────────────
+function renderSidebar() {
+  const th = t();
+  const total = S.ocs.length;
+  document.getElementById('sidebar').innerHTML = `
+    <div style="padding:10px 8px 18px;border-bottom:1px solid rgba(255,255,255,.4)">
+      <div class="logo-title">✨ OC Gallery</div>
+      <div style="font-size:11px;color:${th.sub};font-weight:600;margin-top:3px">Your characters, organized</div>
+    </div>
+    <div class="glass statsbox">
+      <div style="font-size:11px;color:${th.sub};font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:1px">Collection</div>
+      <div class="stats-num">${total}</div>
+      <div style="font-size:12px;color:${th.sub};font-weight:600">character${total!==1?'s':''}</div>
+    </div>
+    <button class="snav-btn" onclick="openAddModal()"><span style="font-size:18px">🎨</span>Add OC</button>
+    <button class="snav-btn" onclick="openThemeModal()"><span style="font-size:18px">🌈</span>Change Theme</button>
+    <button class="snav-btn" onclick="exportAll()"><span style="font-size:18px">💾</span>Export All</button>
+    <div class="divider"></div>
+    <div style="margin-top:auto;padding:10px 14px;border-radius:14px;
+      background:rgba(${th.gr.join(',')},0.12);border:1px solid rgba(${th.gr.join(',')},0.2);text-align:center">
+      <div style="font-size:12px;color:${th.sub};font-weight:700">${th.emoji} ${th.name}</div>
+    </div>
+  `;
+}
+
+// ─── TOP BAR ─────────────────────────────────────────────────────────────────
+function renderTopbar() {
+  const th = t();
+  document.getElementById('topbar').innerHTML = `
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input class="search-inp" type="text" placeholder="Search your OCs…"
+        value="${S.search.replace(/"/g,'&quot;')}" oninput="onSearch(this.value)">
+    </div>
+    <button class="gbtn" style="background:${th.primary};box-shadow:0 4px 15px rgba(${th.glow},.4),inset 0 1px 0 rgba(255,255,255,.45);white-space:nowrap"
+      onclick="openAddModal()">+ Add OC</button>
+  `;
+}
+
+// ─── MOBILE HEADER ───────────────────────────────────────────────────────────
+function renderMobHead() {
+  const th = t();
+  document.getElementById('mob-head').innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div class="logo-title" style="font-size:20px">✨ OC Gallery</div>
+      <button class="gbtn sm" style="background:${th.primary};box-shadow:0 4px 15px rgba(${th.glow},.4),inset 0 1px 0 rgba(255,255,255,.45)"
+        onclick="openAddModal()">+ Add</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input class="search-inp" type="text" placeholder="Search your OCs…"
+        value="${S.search.replace(/"/g,'&quot;')}" oninput="onSearch(this.value)">
+    </div>
+  `;
+}
+
+// ─── BOTTOM NAV ──────────────────────────────────────────────────────────────
+function renderBotNav() {
+  const th = t();
+  const items = [
+    {id:'gallery', ico:'🖼️', lbl:'Gallery', fn:'setNav("gallery")'},
+    {id:'add',     ico:'✨', lbl:'Add OC',  fn:'openAddModal()'},
+    {id:'theme',   ico:'🌈', lbl:'Theme',   fn:'openThemeModal()'},
+    {id:'export',  ico:'💾', lbl:'Export',  fn:'exportAll()'},
+  ];
+  document.getElementById('bot-nav').innerHTML = items.map(it => `
+    <button class="bnbtn ${S.activeNav===it.id?'active':''}" onclick="${it.fn}">
+      <span class="bico">${it.ico}</span>
+      <span class="blbl" style="${S.activeNav===it.id?`color:${th.primary}`:''}">${it.lbl}</span>
+    </button>
+  `).join('');
+}
+
+// ─── GALLERY GRID ────────────────────────────────────────────────────────────
+function filtered() {
+  const q = S.search.toLowerCase();
+  if (!q) return S.ocs;
+  return S.ocs.filter(o =>
+    o.name.toLowerCase().includes(q) ||
+    (o.description||'').toLowerCase().includes(q) ||
+    (o.tags||'').toLowerCase().includes(q)
+  );
+}
+
+function cardHTML(oc) {
+  const img   = oc.images?.[oc.primary||0];
+  const multi = (oc.images?.length||0) > 1;
+  const inner = img
+    ? `<img class="cimg" src="${img}" alt="${esc(oc.name)}">`
+    : `<div class="cph" style="background:linear-gradient(135deg,${oc.accent}33,${oc.accent}77)">🎨</div>`;
+  return `
+    <div class="oc-card" onclick="openDetail('${oc.id}')"
+      style="box-shadow:0 6px 20px rgba(0,0,0,.1),0 0 0 1px ${oc.accent}44">
+      ${inner}
+      <div class="cgloss"></div>
+      <div class="cshad"></div>
+      ${multi ? `<div class="ccount">📷 ${oc.images.length}</div>` : ''}
+      <div class="cname-area">
+        <div class="cname-tag" style="background:linear-gradient(90deg,${oc.accent}dd,${oc.accent}99);box-shadow:0 0 14px ${oc.accent}66">
+          <span>${esc(oc.name)}</span>
+        </div>
+      </div>
+      <div class="cactions">
+        <button class="abtn" style="background:rgba(255,255,255,.85)" onclick="event.stopPropagation();openEditModal('${oc.id}')">✏️</button>
+        <button class="abtn" style="background:rgba(255,80,80,.85)"   onclick="event.stopPropagation();openDeleteModal('${oc.id}')">🗑️</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderGrid() {
+  const ocs = filtered();
+  const grid  = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const mgrid = document.getElementById('mob-grid');
+  const memp  = document.getElementById('mob-empty');
+  const th    = t();
+
+  if (ocs.length === 0) {
+    grid.innerHTML  = '';
+    mgrid.innerHTML = '';
+    const emptyHTML = `
+      <div class="eico">🎨</div>
+      <h3 style="font-family:'Quicksand',sans-serif;font-weight:700;font-size:22px;color:${th.text};margin-bottom:8px">
+        ${S.search ? 'No results found' : 'Your gallery is empty'}
+      </h3>
+      <p style="font-size:14px;color:${th.sub};margin-bottom:24px;max-width:280px;line-height:1.6">
+        ${S.search ? `No OCs match "${S.search}".` : 'Start adding your original characters! Give them a name, description, and a unique vibe color.'}
+      </p>
+      ${!S.search ? `<button class="gbtn" onclick="openAddModal()" style="background:${th.primary};box-shadow:0 4px 15px rgba(${th.glow},.4),inset 0 1px 0 rgba(255,255,255,.45)">✨ Add First OC</button>` : ''}
+    `;
+    empty.innerHTML  = emptyHTML;
+    memp.innerHTML   = emptyHTML;
+    empty.style.display  = 'flex';
+    memp.style.display   = 'flex';
+  } else {
+    const html = ocs.map(cardHTML).join('');
+    grid.innerHTML  = html;
+    mgrid.innerHTML = html;
+    empty.style.display  = 'none';
+    memp.style.display   = 'none';
+  }
+}
+
+// ─── FULL RENDER ─────────────────────────────────────────────────────────────
+function render() {
+  applyTheme();
+  renderSidebar();
+  renderTopbar();
+  renderMobHead();
+  renderBotNav();
+  renderGrid();
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+function onSearch(val) {
+  S.search = val;
+  renderGrid();
+}
+
+function setNav(id) {
+  S.activeNav = id;
+  renderBotNav();
+}
+
+// ─── ESC ─────────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── MODALS ──────────────────────────────────────────────────────────────────
+function closeModal() {
+  document.getElementById('modal-root').innerHTML = '';
+  draft = null;
+}
+
+// ─── DRAFT / IMAGE UPLOAD ────────────────────────────────────────────────────
+function draftThumbs() {
+  if (!draft.images.length) return '';
+  return draft.images.map((img,i) => `
+    <div class="thumb ${i===draft.primary?'prim':''}" id="thumb-${i}">
+      <img src="${img}" alt="">
+      <button class="trem" onclick="removeDraftImg(${i})">×</button>
+      ${i===draft.primary
+        ? `<div class="tpbadge" style="background:rgba(${t().gr.join(',')},0.75)">★ Cover</div>`
+        : `<button class="tcov" onclick="setPrimaryImg(${i})">Cover</button>`
+      }
+    </div>
+  `).join('');
+}
+
+function refreshThumbs() {
+  const el = document.getElementById('draft-thumbs');
+  if (el) el.innerHTML = draftThumbs();
+}
+
+function removeDraftImg(i) {
+  draft.images.splice(i,1);
+  if (draft.primary >= draft.images.length) draft.primary = Math.max(0, draft.images.length-1);
+  refreshThumbs();
+}
+
+function setPrimaryImg(i) {
+  draft.primary = i;
+  refreshThumbs();
+}
+
+function accentGrid(selected, inputId) {
+  return `
+    <div class="accentgrid" id="${inputId}-grid">
+      ${ACCENTS.map(a => `
+        <button class="aswatch ${a.c===selected?'sel':''}"
+          style="background:${a.c};box-shadow:${a.c===selected?`0 0 14px ${a.c}99`:''}"
+          title="${a.n}" onclick="pickAccent('${a.c}','${inputId}')"></button>
+      `).join('')}
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div id="${inputId}-swatch" style="width:28px;height:28px;border-radius:50%;background:${selected};
+        box-shadow:0 0 10px ${selected}88;border:3px solid rgba(255,255,255,.7);flex-shrink:0"></div>
+      <span style="font-size:13px;font-weight:700;color:${t().text}" id="${inputId}-name">
+        ${ACCENTS.find(a=>a.c===selected)?.n||'Custom'}
+      </span>
+      <input type="color" value="${selected}" id="${inputId}-custom" title="Custom color"
+        style="width:32px;height:28px;border:none;border-radius:8px;cursor:pointer;margin-left:auto"
+        oninput="pickAccent(this.value,'${inputId}')">
+    </div>
+  `;
+}
+
+function pickAccent(color, inputId) {
+  draft.accent = color;
+  // Update grid
+  const grid = document.getElementById(`${inputId}-grid`);
+  if (grid) {
+    grid.querySelectorAll('.aswatch').forEach(s => {
+      const match = s.style.background === color || s.getAttribute('onclick').includes(`'${color}'`);
+      s.classList.toggle('sel', match);
+      s.style.transform = match ? 'scale(1.25)' : 'scale(1)';
+      s.style.borderColor = match ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.35)';
+      s.style.boxShadow  = match ? `0 0 14px ${color}99` : '';
+    });
+  }
+  const sw = document.getElementById(`${inputId}-swatch`);
+  if (sw) { sw.style.background = color; sw.style.boxShadow = `0 0 10px ${color}88`; }
+  const nm = document.getElementById(`${inputId}-name`);
+  if (nm) nm.textContent = ACCENTS.find(a=>a.c===color)?.n||'Custom';
+  const cust = document.getElementById(`${inputId}-custom`);
+  if (cust) cust.value = color.length===7 ? color : '#00b4d8';
+}
+
+// ─── ADD / EDIT MODAL ────────────────────────────────────────────────────────
+function openAddModal() {
+  draft = { name:'', description:'', tags:'', images:[], primary:0, accent:'#00b4d8' };
+  renderAddEditModal('add', null);
+  setNav('add');
+}
+
+function openEditModal(id) {
+  const oc = S.ocs.find(o=>o.id===id);
+  if (!oc) return;
+  draft = { name:oc.name, description:oc.description||'', tags:oc.tags||'',
+    images:[...(oc.images||[])], primary:oc.primary||0, accent:oc.accent||'#00b4d8' };
+  renderAddEditModal('edit', oc);
+}
+
+function renderAddEditModal(mode, oc) {
+  const th = t();
+  document.getElementById('modal-root').innerHTML = `
+    <div class="moverlay" onclick="if(event.target===this)closeModal()">
+      <div class="mbox glass">
+        <div class="row" style="justify-content:space-between;margin-bottom:22px">
+          <h2 style="font-family:'Quicksand',sans-serif;font-weight:700;font-size:22px;color:${th.text}">
+            ${mode==='add'?'✨ New OC':'✏️ Edit OC'}
+          </h2>
+          <button class="mclose" onclick="closeModal()">×</button>
+        </div>
+        <div class="col" style="gap:16px">
+          <!-- Name -->
+          <div><label class="flbl">Character Name</label>
+            <input class="finp" type="text" id="draft-name" placeholder="e.g. Aurora"
+              value="${esc(draft.name)}" oninput="draft.name=this.value"></div>
+          <!-- Desc -->
+          <div><label class="flbl">Description</label>
+            <textarea class="finp" id="draft-desc" rows="3" placeholder="Tell us about your OC…"
+              style="resize:vertical;line-height:1.5" oninput="draft.description=this.value">${esc(draft.description)}</textarea></div>
+          <!-- Tags -->
+          <div><label class="flbl">Tags <span style="font-weight:600;opacity:.7">(comma separated)</span></label>
+            <input class="finp" type="text" id="draft-tags" placeholder="e.g. fantasy, warrior, dragon"
+              value="${esc(draft.tags)}" oninput="draft.tags=this.value"></div>
+          <!-- Images -->
+          <div>
+            <label class="flbl">Images</label>
+            <div class="upzone" id="upzone" onclick="triggerFileInput()"
+              ondragover="event.preventDefault();this.classList.add('drag')"
+              ondragleave="this.classList.remove('drag')"
+              ondrop="handleDrop(event)">
+              <div style="font-size:28px;margin-bottom:6px">🖼️</div>
+              <div style="font-size:13px;color:${th.text};font-weight:700">Drop images or click to upload</div>
+              <div style="font-size:11px;color:${th.sub};margin-top:2px">Multiple images supported</div>
+            </div>
+            <div class="thumbs" id="draft-thumbs">${draftThumbs()}</div>
+          </div>
+          <!-- Accent -->
+          <div>
+            <label class="flbl">✨ Vibe Color Accent</label>
+            <div style="padding:14px;background:rgba(255,255,255,.3);border-radius:14px;border:1px solid rgba(255,255,255,.6)">
+              ${accentGrid(draft.accent,'modal-accent')}
+            </div>
+          </div>
+        </div>
+        <!-- Footer -->
+        <div class="row" style="justify-content:flex-end;margin-top:24px;gap:10px">
+          <button class="gbtn outline sm" onclick="closeModal()">Cancel</button>
+          <button class="gbtn" id="save-btn" onclick="saveDraft('${mode}','${oc?.id||''}')"
+            style="background:${draft.accent};box-shadow:0 4px 15px ${draft.accent}66,inset 0 1px 0 rgba(255,255,255,.45)">
+            ${mode==='add'?'✨ Add OC':'💾 Save Changes'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function triggerFileInput() {
+  document.getElementById('img-input').click();
+}
+
+async function handleFileInputChange(files) {
+  for (const f of files) {
+    if (f.type.startsWith('image/')) {
+      try { draft.images.push(await toB64(f)); } catch(e) {}
+    }
+  }
+  refreshThumbs();
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upzone').classList.remove('drag');
+  handleFileInputChange([...e.dataTransfer.files]);
+}
+
+async function saveDraft(mode, id) {
+  if (!draft.name.trim()) {
+    document.getElementById('draft-name').focus();
+    return;
+  }
+  const btn = document.getElementById('save-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  await new Promise(r => setTimeout(r, 150));
+  if (mode === 'add') {
+    S.ocs.push({
+      id: uid(), name: draft.name.trim(), description: draft.description,
+      tags: draft.tags, images: draft.images, primary: draft.primary,
+      accent: draft.accent, createdAt: Date.now(), updatedAt: Date.now()
+    });
+  } else {
+    const idx = S.ocs.findIndex(o => o.id === id);
+    if (idx !== -1) {
+      S.ocs[idx] = { ...S.ocs[idx], name: draft.name.trim(), description: draft.description,
+        tags: draft.tags, images: draft.images, primary: draft.primary,
+        accent: draft.accent, updatedAt: Date.now() };
+    }
+  }
+  save();
+  closeModal();
+  S.activeNav = 'gallery';
+  render();
+}
+
+// ─── DETAIL MODAL ────────────────────────────────────────────────────────────
+function openDetail(id) {
+  const oc = S.ocs.find(o => o.id === id);
+  if (!oc) return;
+  detailIdx = oc.primary || 0;
+  renderDetailModal(oc);
+}
+
+function renderDetailModal(oc) {
+  const th  = t();
+  const imgs = oc.images || [];
+  const tags = oc.tags ? oc.tags.split(',').map(x=>x.trim()).filter(Boolean) : [];
+  const img  = imgs[detailIdx];
+  const multi = imgs.length > 1;
+
+  document.getElementById('modal-root').innerHTML = `
+    <div class="moverlay" onclick="if(event.target===this)closeModal()">
+      <div class="mbox glass" style="max-width:600px;padding:0;overflow:hidden">
+        <!-- Image area -->
+        <div class="carosel" style="background:linear-gradient(135deg,${oc.accent}22,${oc.accent}44)">
+          ${img
+            ? `<img src="${img}" alt="${esc(oc.name)}" style="width:100%;height:280px;object-fit:cover;display:block">`
+            : `<div class="cph2">🎨</div>`
+          }
+          <div style="position:absolute;top:0;left:0;right:0;height:40%;background:linear-gradient(to bottom,rgba(255,255,255,.18),transparent);pointer-events:none"></div>
+          ${multi ? `
+            <button class="cprev" onclick="shiftDetail(-1,'${oc.id}')">‹</button>
+            <button class="cnext" onclick="shiftDetail(1,'${oc.id}')">›</button>
+            <div class="cdots">
+              ${imgs.map((_,i) => `<button class="cdot" onclick="setDetailImg(${i},'${oc.id}')"
+                style="width:${i===detailIdx?18:8}px;background:${i===detailIdx?'#fff':'rgba(255,255,255,.5)'}"></button>`).join('')}
+            </div>
+          ` : ''}
+          <button class="mclose" style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,.45);color:#fff"
+            onclick="closeModal()">×</button>
+        </div>
+        <!-- Content -->
+        <div style="padding:20px 24px 24px">
+          <div class="row" style="margin-bottom:12px">
+            <div style="width:14px;height:14px;border-radius:50%;background:${oc.accent};box-shadow:0 0 8px ${oc.accent};flex-shrink:0"></div>
+            <h2 style="font-family:'Quicksand',sans-serif;font-weight:700;font-size:24px;color:${th.text}">${esc(oc.name)}</h2>
+          </div>
+          ${tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+            ${tags.map(tag => `<span class="tpill" style="background:${oc.accent}22;border:1.5px solid ${oc.accent}55;color:${oc.accent}">${esc(tag)}</span>`).join('')}
+          </div>` : ''}
+          ${oc.description ? `<p style="font-size:14px;line-height:1.7;color:${th.sub};margin-bottom:14px">${esc(oc.description)}</p>` : ''}
+          <p style="font-size:11px;color:${th.sub}88;margin-bottom:20px">Added ${new Date(oc.createdAt).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</p>
+          <div class="row" style="flex-wrap:wrap;gap:8px">
+            <button class="gbtn sm" style="background:${th.primary};box-shadow:0 4px 12px rgba(${th.glow},.4),inset 0 1px 0 rgba(255,255,255,.45)"
+              onclick="closeModal();openEditModal('${oc.id}')">✏️ Edit</button>
+            <button class="gbtn sm" style="background:#52b788;box-shadow:0 4px 12px rgba(82,183,136,.4),inset 0 1px 0 rgba(255,255,255,.45)"
+              onclick="exportOne('${oc.id}')">💾 Export</button>
+            <button class="gbtn sm" style="background:#e05c8a;box-shadow:0 4px 12px rgba(224,92,138,.4),inset 0 1px 0 rgba(255,255,255,.45)"
+              onclick="closeModal();openDeleteModal('${oc.id}')">🗑️ Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function shiftDetail(dir, id) {
+  const oc = S.ocs.find(o => o.id === id);
+  if (!oc) return;
+  detailIdx = (detailIdx + dir + oc.images.length) % oc.images.length;
+  renderDetailModal(oc);
+}
+
+function setDetailImg(i, id) {
+  detailIdx = i;
+  const oc = S.ocs.find(o => o.id === id);
+  if (oc) renderDetailModal(oc);
+}
+
+// ─── DELETE MODAL ────────────────────────────────────────────────────────────
+function openDeleteModal(id) {
+  const oc = S.ocs.find(o => o.id === id);
+  if (!oc) return;
+  const th = t();
+  document.getElementById('modal-root').innerHTML = `
+    <div class="moverlay" onclick="if(event.target===this)closeModal()">
+      <div class="mbox glass" style="max-width:360px;text-align:center">
+        <div style="font-size:48px;margin-bottom:12px">🗑️</div>
+        <h3 style="font-family:'Quicksand',sans-serif;font-weight:700;font-size:20px;color:${th.text};margin-bottom:8px">
+          Delete "${esc(oc.name)}"?
+        </h3>
+        <p style="font-size:13px;color:${th.sub};margin-bottom:24px;line-height:1.5">
+          This will permanently remove this character from your gallery. This action cannot be undone.
+        </p>
+        <div class="row" style="justify-content:center;gap:10px">
+          <button class="gbtn outline" onclick="closeModal()">Cancel</button>
+          <button class="gbtn" style="background:#e63946;box-shadow:0 4px 15px rgba(230,57,70,.4),inset 0 1px 0 rgba(255,255,255,.45)"
+            onclick="confirmDelete('${id}')">Delete</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function confirmDelete(id) {
+  S.ocs = S.ocs.filter(o => o.id !== id);
+  save();
+  closeModal();
+  render();
+}
+
+// ─── THEME MODAL ─────────────────────────────────────────────────────────────
+function openThemeModal() {
+  const th = t();
+  document.getElementById('modal-root').innerHTML = `
+    <div class="moverlay" onclick="if(event.target===this)closeModal()">
+      <div class="mbox glass" style="max-width:400px">
+        <div class="row" style="justify-content:space-between;margin-bottom:20px">
+          <h3 style="font-family:'Quicksand',sans-serif;font-weight:700;font-size:20px;color:${th.text}">🎨 Choose Theme</h3>
+          <button class="mclose" onclick="closeModal()">×</button>
+        </div>
+        <div class="col">
+          ${Object.entries(THEMES).map(([key,tk]) => `
+            <button class="thbtn ${S.theme===key?'act':''}" onclick="setTheme('${key}')"
+              style="${S.theme===key?`border-color:${tk.primary};background:rgba(${tk.gr.join(',')},0.1)`:''}">
+              <div style="width:38px;height:38px;border-radius:50%;background:${tk.bg};
+                border:2px solid rgba(255,255,255,.6);flex-shrink:0;box-shadow:0 2px 8px rgba(${tk.gr.join(',')},0.3)"></div>
+              <div>
+                <div style="font-weight:800;font-size:14px;color:${tk.text}">${tk.emoji} ${tk.name}</div>
+                ${S.theme===key?`<div style="font-size:11px;color:${tk.sub};font-weight:600">Currently active</div>`:''}
+              </div>
+              ${S.theme===key?`<div style="margin-left:auto;width:22px;height:22px;border-radius:50%;
+                background:${tk.primary};display:flex;align-items:center;justify-content:center;
+                font-size:12px;color:#fff;font-weight:900;box-shadow:0 0 8px rgba(${tk.gr.join(',')},0.5)">✓</div>`:''}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function setTheme(key) {
+  S.theme = key;
+  save();
+  closeModal();
+  buildBubbles();
+  render();
+}
+
+// ─── EXPORT ──────────────────────────────────────────────────────────────────
+function exportAll() {
+  const blob = new Blob([JSON.stringify(S.ocs,null,2)], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = Object.assign(document.createElement('a'), {href:url, download:'oc-gallery.json'});
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportOne(id) {
+  const oc = S.ocs.find(o => o.id === id);
+  if (!oc) return;
+  const blob = new Blob([JSON.stringify(oc,null,2)], {type:'application/json'});
+  const url  = URL.createObjectURL(blob);
+  const a    = Object.assign(document.createElement('a'), {href:url, download:`${oc.name.toLowerCase().replace(/\s+/g,'-')}.json`});
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── FILE INPUT HANDLER ──────────────────────────────────────────────────────
+document.getElementById('img-input').addEventListener('change', function() {
+  handleFileInputChange([...this.files]);
+  this.value = '';
+});
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+load();
+buildBubbles();
+render();
+</script>
+</body>
+</html>
